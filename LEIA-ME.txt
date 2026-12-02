@@ -1,0 +1,13 @@
+VK Apontamento · site de apoio para o aplicativo da Microsoft Store
+
+Esta pasta é um site estático (sem servidor). Ele abre o sistema de apontamento (Apps Script)
+em tela cheia e é o que a Microsoft Store empacota como aplicativo para Windows.
+
+Antes de publicar:
+1. privacidade.html: troque EMAIL_DE_CONTATO pelo e-mail de contato da VK.
+2. Se a implantação do Apps Script mudar de endereço, troque o SISTEMA no index.html.
+3. Ícones (pasta icons): feitos a partir do logo pequeno do sistema. Com o logo em alta resolução,
+   gere de novo os arquivos com os mesmos nomes e tamanhos.
+
+Mudanças nas telas do sistema (Apps Script) aparecem no aplicativo sem publicar de novo na Store.
+Só é preciso enviar pacote novo à Store se mudar o nome, o ícone ou o manifest.webmanifest.

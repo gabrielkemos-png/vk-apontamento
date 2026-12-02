@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VK Apontamento</title>
+<meta name="description" content="Ponto e apontamento de horas por projeto da VK Automação.">
+<meta name="theme-color" content="#2A3070">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  html,body{height:100%;margin:0;background:#f4f5fa;font-family:Arial,Helvetica,sans-serif;color:#1D2033}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f4f5fa}
+  #tela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;text-align:center;padding:24px;transition:opacity .25s}
+  #tela img{width:96px;height:96px}
+  #tela b{font-size:18px;color:#2A3070}
+  #tela p{margin:0;color:#646A82;font-size:15px;max-width:34ch}
+  #tela button{font:inherit;font-weight:bold;background:#404A92;color:#fff;border:0;border-radius:8px;padding:12px 22px;cursor:pointer}
+  .barra{width:160px;height:4px;border-radius:2px;background:#E8EAF4;overflow:hidden}
+  .barra i{display:block;width:40%;height:100%;background:#404A92;animation:ir 1.1s ease-in-out infinite}
+  @keyframes ir{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+  @media (prefers-reduced-motion:reduce){.barra i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<iframe id="app" title="VK Apontamento" allow="clipboard-write; camera" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div id="tela" role="status">
+  <img src="icons/icon-192.png" alt="">
+  <b>VK Apontamento</b>
+  <div class="barra" id="barra"><i></i></div>
+  <p id="msg">Abrindo o sistema...</p>
+  <button id="tentar" hidden>Tentar de novo</button>
+</div>
+<script>
+{
+  // endereço do sistema (implantação "Banco de Dados" do Apps Script). Trocar aqui se a implantação mudar.
+  const SISTEMA = 'https://script.google.com/macros/s/AKfycbzCpsr13xtHVfc3sBuJPHHHim4JXjgEJbParjEc6t9eL5ztzl3XgfbZj06PgihMgkT5MA/exec';
+  const app = document.getElementById('app'), tela = document.getElementById('tela');
+  const msg = document.getElementById('msg'), btn = document.getElementById('tentar'), barra = document.getElementById('barra');
+  function semRede() {
+    tela.style.opacity = 1; tela.hidden = false; barra.hidden = true; btn.hidden = false;
+    msg.textContent = 'Sem conexão com a internet. O ponto e os lançamentos precisam de internet para serem gravados.';
+  }
+  function abrir() {
+    if (!navigator.onLine) { semRede(); return; }
+    barra.hidden = false; btn.hidden = true; msg.textContent = 'Abrindo o sistema...';
+    // confere a conexão antes (sem internet, o erro apareceria dentro do quadro do sistema)
+    const ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 8000);
+    fetch('https://script.google.com/favicon.ico?_=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+      .then(function () { clearTimeout(t); app.src = SISTEMA; })
+      .catch(function () { clearTimeout(t); semRede(); });
+  }
+  app.addEventListener('load', function () { if (!app.src) return; tela.style.opacity = 0; setTimeout(function () { tela.hidden = true; }, 260); });
+  btn.addEventListener('click', abrir);
+  window.addEventListener('online', function () { if (!tela.hidden) abrir(); });
+  abrir();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>
